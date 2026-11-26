@@ -13,17 +13,20 @@
 
 ## დაყენება
 
-1. ჩამოტვირთე `LocalPartEditor.dll` [ბოლო რელიზიდან](../../releases/latest).
+1. ჩამოტვირთე `SFSPartEditor.dll` [ბოლო რელიზიდან](../../releases/latest).
 2. თამაშში გახსენი **Mod Loader → Open Mods Folder** და დახურე თამაში.
-3. `LocalPartEditor.dll` ჩააკოპირე ამ `Mods` საქაღალდეში. ფაილი პირდაპირ `Mods`-ში უნდა იდოს, არა `Custom_Assets`-ში.
+3. `SFSPartEditor.dll` ჩააკოპირე ამ `Mods` საქაღალდეში. ფაილი პირდაპირ `Mods`-ში უნდა იდოს, არა `Custom_Assets`-ში.
    საქაღალდე ჩვეულებრივ აქ არის:
    ```text
    <Steam library>\steamapps\common\Spaceflight Simulator\Spaceflight Simulator Game\Mods
    ```
 4. გაუშვი თამაში. Mod Loader-ში მოძებნე **SFS Part Editor** და, თუ გამორთულია, ჩართე.
 
-**განახლება:** დახურე თამაში და ძველი `LocalPartEditor.dll` ახლით შეცვალე.
-Mod Loader-მა ძველი ფაილი შეიძლება `Mods\LocalPartEditor\`-ში გადაიტანა. ასეთ შემთხვევაში იქ შეცვალე.
+**განახლება:** დახურე თამაში და ძველი `SFSPartEditor.dll` ახლით შეცვალე.
+Mod Loader-მა ძველი ფაილი შეიძლება `Mods\SFSPartEditor\`-ში გადაიტანა. ასეთ შემთხვევაში იქ შეცვალე.
+
+**1.2.0 ან უფრო ძველი ვერსიიდან:** ფაილს ადრე `LocalPartEditor.dll` ერქვა. წაშალე ის და, თუ არსებობს,
+`Mods\LocalPartEditor\` საქაღალდეც, რომ მოდი ორჯერ არ ჩაიტვირთოს.
 მეორე ასლი `Mods`-ში არ დატოვო.
 
 ## გამოყენება
@@ -76,7 +79,7 @@ Mod Loader-მა ძველი ფაილი შეიძლება `Mods
 %USERPROFILE%\AppData\LocalLow\Stef Morojna\Spaceflight Simulator\Player.log
 ```
 
-მოდის ხაზები `[LocalPartEditor]`-ით იწყება. [გახსენი issue](../../issues) და მიამაგრე ლოგის შესაბამისი ნაწილი.
+მოდის ხაზები `[SFSPartEditor]`-ით იწყება. [გახსენი issue](../../issues) და მიამაგრე ლოგის შესაბამისი ნაწილი.
 
 ## წყაროდან აწყობა
 
@@ -84,7 +87,7 @@ Mod Loader-მა ძველი ფაილი შეიძლება `Mods
 კომპილატორი Windows-ის .NET Framework-ს მოყვება, ამიტომ SDK-ის ჩამოტვირთვა საჭირო არ არის.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\Build.ps1          # -> dist\LocalPartEditor.dll
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Build.ps1          # -> dist\SFSPartEditor.dll
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Test.ps1           # ტესტები (თამაში არ სჭირდება)
 powershell -NoProfile -ExecutionPolicy Bypass -File .\VerifyGameApi.ps1  # თამაშთან სტატიკური შემოწმება
 ```

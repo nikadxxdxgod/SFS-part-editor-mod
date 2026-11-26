@@ -26,9 +26,9 @@ jobs:
         shell: powershell
         run: |
           $expected = (Get-Content dist\SHA256.txt).Split(' ')[0]
-          $actual = (Get-FileHash dist\LocalPartEditor.dll -Algorithm SHA256).Hash
-          if ($expected -ne $actual) { throw "dist\LocalPartEditor.dll does not match dist\SHA256.txt" }
-          Write-Output "dist\LocalPartEditor.dll  $actual"
+          $actual = (Get-FileHash dist\SFSPartEditor.dll -Algorithm SHA256).Hash
+          if ($expected -ne $actual) { throw "dist\SFSPartEditor.dll does not match dist\SHA256.txt" }
+          Write-Output "dist\SFSPartEditor.dll  $actual"
 
       - name: Check that the tag matches ModVersion
         if: startsWith(github.ref, 'refs/tags/v')
@@ -43,10 +43,11 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            dist/LocalPartEditor.dll
+            dist/SFSPartEditor.dll
             dist/SHA256.txt
           body: |
-            **Install:** close the game, copy `LocalPartEditor.dll` into the game's `Mods` folder
+            **Install:** close the game, copy `SFSPartEditor.dll` into the game's `Mods` folder
             (Mod Loader → Open Mods Folder), start the game and turn on **SFS Part Editor** in Mod Loader.
-            In the build screen select a part and press **F6**.
+            In the build screen select a part and click **Part Editor** (top right) or press **F6**.
+            Updating from 1.2.0 or older: delete the old `LocalPartEditor.dll` (or the `Mods\LocalPartEditor` folder).
             Built for Spaceflight Simulator 1.6.00.16. See the [README](https://github.com/${{ github.repository }}#readme).

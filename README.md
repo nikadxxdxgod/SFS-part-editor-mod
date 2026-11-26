@@ -13,17 +13,20 @@ values for a placed part: **position, width/height scale and angle**. It uses th
 
 ## Install
 
-1. Download `LocalPartEditor.dll` from the [latest release](../../releases/latest).
+1. Download `SFSPartEditor.dll` from the [latest release](../../releases/latest).
 2. In the game, open **Mod Loader → Open Mods Folder**, then close the game.
-3. Copy `LocalPartEditor.dll` into that `Mods` folder. Put it directly in `Mods`, not in `Custom_Assets`.
+3. Copy `SFSPartEditor.dll` into that `Mods` folder. Put it directly in `Mods`, not in `Custom_Assets`.
    The folder is normally here:
    ```text
    <Steam library>\steamapps\common\Spaceflight Simulator\Spaceflight Simulator Game\Mods
    ```
 4. Start the game. Find **SFS Part Editor** in Mod Loader and turn it on if it is off.
 
-**Updating:** close the game and replace the old `LocalPartEditor.dll` with the new one.
-Mod Loader may have moved the old file into `Mods\LocalPartEditor\`. If so, replace it there.
+**Updating:** close the game and replace the old `SFSPartEditor.dll` with the new one.
+Mod Loader may have moved the old file into `Mods\SFSPartEditor\`. If so, replace it there.
+
+**From version 1.2.0 or older:** the file used to be called `LocalPartEditor.dll`. Delete it, and the
+`Mods\LocalPartEditor\` folder if there is one, so that the mod is not loaded twice.
 Do not leave a second copy in `Mods`.
 
 ## Use
@@ -77,7 +80,7 @@ If something goes wrong, the game log is normally here:
 %USERPROFILE%\AppData\LocalLow\Stef Morojna\Spaceflight Simulator\Player.log
 ```
 
-Lines from this mod start with `[LocalPartEditor]`. Please [open an issue](../../issues) and attach the
+Lines from this mod start with `[SFSPartEditor]`. Please [open an issue](../../issues) and attach the
 relevant part of the log.
 
 ## Build from source
@@ -87,7 +90,7 @@ they are not part of this repository. The C# compiler is the one that comes with
 .NET Framework, so no SDK download is needed.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\Build.ps1          # -> dist\LocalPartEditor.dll
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Build.ps1          # -> dist\SFSPartEditor.dll
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Test.ps1           # unit tests (no game needed)
 powershell -NoProfile -ExecutionPolicy Bypass -File .\VerifyGameApi.ps1  # static check against the game
 ```

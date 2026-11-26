@@ -1,7 +1,7 @@
 using System;
 using System.Globalization;
 
-namespace LocalPartEditor
+namespace SFSPartEditor
 {
     public static class EditorValues
     {

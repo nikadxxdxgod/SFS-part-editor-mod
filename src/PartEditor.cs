@@ -11,15 +11,15 @@ using UnityEngine;
 using Input = UnityEngine.Input;
 using NativeUI = SFS.UI.ModGUI;
 
-namespace LocalPartEditor
+namespace SFSPartEditor
 {
     public sealed class PartEditorMod : Mod
     {
-        public override string ModNameID { get { return "LocalPartEditor"; } }
+        public override string ModNameID { get { return "SFSPartEditor"; } }
         public override string DisplayName { get { return "SFS Part Editor"; } }
         public override string Author { get { return "nikadxxdxgod"; } }
         public override string MinimumGameVersionNecessary { get { return "1.6.00.16"; } }
-        public override string ModVersion { get { return "1.2.0"; } }
+        public override string ModVersion { get { return "1.3.0"; } }
         public override string Description
         {
             get { return "Select a placed part, then press F6 or the Part Editor button (top right) to edit position, scale and angle. Supports native Undo/Redo. No UITools required."; }
@@ -29,7 +29,7 @@ namespace LocalPartEditor
         {
             if (EditorWindow.Instance != null) return;
             // The game uses its own touch routing. Guard it as well as keyboard shortcuts.
-            Harmony harmony = new Harmony("local.sfs.parteditor");
+            Harmony harmony = new Harmony("nikadxxdxgod.sfs.parteditor");
             try
             {
                 MethodInfo prefix = typeof(EditorWindow).GetMethod("AllowGameInput");
@@ -43,10 +43,10 @@ namespace LocalPartEditor
                     if (method == null) throw new MissingMethodException(typeof(Screen_Game).FullName, name);
                     harmony.Patch(method, prefix: new HarmonyMethod(prefix));
                 }
-                var host = new GameObject("Local SFS Part Editor");
+                var host = new GameObject("SFS Part Editor");
                 UnityEngine.Object.DontDestroyOnLoad(host);
                 host.AddComponent<EditorWindow>();
-                Debug.Log("[LocalPartEditor] Loaded " + ModVersion + ". Press F6 in the build screen.");
+                Debug.Log("[SFSPartEditor] Loaded " + ModVersion + ". Press F6 in the build screen.");
             }
             catch
             {
@@ -168,7 +168,7 @@ namespace LocalPartEditor
                 if (template == null)
                 {
                     if (topButtonTries == 40)
-                        Debug.Log("[LocalPartEditor] Top button: the top-right button row was not found. F6 still works.");
+                        Debug.Log("[SFSPartEditor] Top button: the top-right button row was not found. F6 still works.");
                     return;
                 }
                 Transform row = template.transform.parent;
@@ -190,7 +190,7 @@ namespace LocalPartEditor
                 copy.SetActive(true);
                 UnityEngine.UI.LayoutRebuilder.MarkLayoutForRebuild((RectTransform)row);
                 topButton = copy;
-                Debug.Log("[LocalPartEditor] Top button added to '" + row.name + "' (copy of '" + template.name
+                Debug.Log("[SFSPartEditor] Top button added to '" + row.name + "' (copy of '" + template.name
                     + "'). Children: " + DescribeChildren(row));
                 StartCoroutine(ReportTopButton());
             }
@@ -231,9 +231,9 @@ namespace LocalPartEditor
         private System.Collections.IEnumerator ReportTopButton()
         {
             yield return new WaitForSecondsRealtime(2f);
-            if (topButton == null) { Debug.Log("[LocalPartEditor] Top button was removed."); yield break; }
+            if (topButton == null) { Debug.Log("[SFSPartEditor] Top button was removed."); yield break; }
             var rect = (RectTransform)topButton.transform;
-            Debug.Log("[LocalPartEditor] Top button: visible=" + topButton.activeInHierarchy + " size=" + rect.rect.size
+            Debug.Log("[SFSPartEditor] Top button: visible=" + topButton.activeInHierarchy + " size=" + rect.rect.size
                 + " screen=" + RectTransformUtility.WorldToScreenPoint(null, rect.position) + " screenSize=" + Screen.width + "x" + Screen.height);
         }
 
@@ -268,7 +268,7 @@ namespace LocalPartEditor
         private void CreateNativeUI()
         {
             // Use the game's actual prefabs: the same borders, blur, fonts and button states.
-            uiHolder = NativeUI.Builder.CreateHolder(NativeUI.Builder.SceneToAttach.CurrentScene, "Local Part Editor UI");
+            uiHolder = NativeUI.Builder.CreateHolder(NativeUI.Builder.SceneToAttach.CurrentScene, "SFS Part Editor UI");
             if (uiHolder.transform.parent == null) throw new InvalidOperationException("Build UI canvas is not ready.");
             nativeWindow = NativeUI.Builder.CreateWindow(uiHolder.transform, NativeUI.Builder.GetRandomID(),
                 500, 650, 0, 0, true, false, 1f, "Part Editor  [F6]");

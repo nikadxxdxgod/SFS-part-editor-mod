@@ -8,7 +8,7 @@ $resolver = New-Object Mono.Cecil.DefaultAssemblyResolver
 $resolver.AddSearchDirectory($managedPath)
 $parameters = New-Object Mono.Cecil.ReaderParameters
 $parameters.AssemblyResolver = $resolver
-$mod = [Mono.Cecil.AssemblyDefinition]::ReadAssembly((Join-Path $PSScriptRoot 'dist\LocalPartEditor.dll'), $parameters)
+$mod = [Mono.Cecil.AssemblyDefinition]::ReadAssembly((Join-Path $PSScriptRoot 'dist\SFSPartEditor.dll'), $parameters)
 $resolved = 0
 foreach ($reference in $mod.MainModule.GetMemberReferences()) {
     if ($reference -is [Mono.Cecil.MethodReference] -or $reference -is [Mono.Cecil.FieldReference]) {

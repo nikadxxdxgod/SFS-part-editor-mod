@@ -15,7 +15,7 @@ $references = @('mscorlib.dll','System.dll','System.Core.dll','netstandard.dll',
     'Assembly-CSharp-firstpass.dll','UnityEngine.dll','UnityEngine.CoreModule.dll',
     'UnityEngine.InputLegacyModule.dll','UnityEngine.TextRenderingModule.dll','UnityEngine.UIModule.dll',
     'UnityEngine.UI.dll','Unity.TextMeshPro.dll','0Harmony.dll')
-$compilerArgs = @('/nologo','/noconfig','/target:library','/optimize+','/nostdlib+',('/out:' + (Join-Path $outputPath 'LocalPartEditor.dll')))
+$compilerArgs = @('/nologo','/noconfig','/target:library','/optimize+','/nostdlib+',('/out:' + (Join-Path $outputPath 'SFSPartEditor.dll')))
 foreach ($reference in $references) {
     $referencePath = Join-Path $managedPath $reference
     if (!(Test-Path -LiteralPath $referencePath)) { throw "Missing game reference: $referencePath" }
@@ -25,6 +25,6 @@ $compilerArgs += (Join-Path $PSScriptRoot 'src\EditorValues.cs')
 $compilerArgs += (Join-Path $PSScriptRoot 'src\PartEditor.cs')
 & $compilerPath @compilerArgs
 if ($LASTEXITCODE -ne 0) { throw 'Mod compilation failed.' }
-$hash = Get-FileHash -LiteralPath (Join-Path $outputPath 'LocalPartEditor.dll') -Algorithm SHA256
-($hash.Hash + '  LocalPartEditor.dll') | Set-Content -LiteralPath (Join-Path $outputPath 'SHA256.txt') -Encoding ASCII
-Write-Output ('Built: ' + (Join-Path $outputPath 'LocalPartEditor.dll'))
+$hash = Get-FileHash -LiteralPath (Join-Path $outputPath 'SFSPartEditor.dll') -Algorithm SHA256
+($hash.Hash + '  SFSPartEditor.dll') | Set-Content -LiteralPath (Join-Path $outputPath 'SHA256.txt') -Encoding ASCII
+Write-Output ('Built: ' + (Join-Path $outputPath 'SFSPartEditor.dll'))
