@@ -1,0 +1,52 @@
+# The mod can only be compiled against the game's own DLLs, which are not in this repo.
+# So the DLL is built locally (Build.ps1) and committed to dist/. CI runs the unit tests,
+# checks that the committed DLL matches dist/SHA256.txt and, for a v* tag, publishes a release.
+name: test-and-release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unit tests
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File .\Test.ps1
+
+      - name: Check the committed DLL
+        shell: powershell
+        run: |
+          $expected = (Get-Content dist\SHA256.txt).Split(' ')[0]
+          $actual = (Get-FileHash dist\LocalPartEditor.dll -Algorithm SHA256).Hash
+          if ($expected -ne $actual) { throw "dist\LocalPartEditor.dll does not match dist\SHA256.txt" }
+          Write-Output "dist\LocalPartEditor.dll  $actual"
+
+      - name: Check that the tag matches ModVersion
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: powershell
+        run: |
+          $m = Select-String -Path src\PartEditor.cs -Pattern 'ModVersion \{ get \{ return "([^"]+)"'
+          $version = $m.Matches[0].Groups[1].Value
+          if ("v$version" -ne "${{ github.ref_name }}") { throw "Tag ${{ github.ref_name }} but ModVersion is $version" }
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/LocalPartEditor.dll
+            dist/SHA256.txt
+          body: |
+            **Install:** close the game, copy `LocalPartEditor.dll` into the game's `Mods` folder
+            (Mod Loader → Open Mods Folder), start the game and turn on **SFS Part Editor** in Mod Loader.
+            In the build screen select a part and press **F6**.
+            Built for Spaceflight Simulator 1.6.00.16. See the [README](https://github.com/${{ github.repository }}#readme).

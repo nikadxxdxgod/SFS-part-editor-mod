@@ -1,0 +1,3 @@
+tests/bin/
+# Local copy next to the sources; the released DLL is dist/LocalPartEditor.dll
+/LocalPartEditor.dll
