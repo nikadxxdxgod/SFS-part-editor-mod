@@ -5,7 +5,8 @@
 A small mod for **Spaceflight Simulator** (Windows / Steam). In the build screen it lets you type exact
 values for a placed part: **position, width/height scale and angle**. It uses the game's own Undo/Redo.
 
-- Press **F6** in the build screen to open or close the panel.
+- Open or close the panel with the **Part Editor** button in the build screen's top-right row
+  (next to Save, Load and Launch), or with **F6**.
 - The panel is built from the game's own ModGUI parts (same window, fonts, inputs and buttons).
 - It works with the Mod Loader that ships with the game. **UITools is not needed.**
 - It is one small DLL (~17 KB). It does not change any game files.
@@ -28,7 +29,7 @@ Do not leave a second copy in `Mods`.
 ## Use
 
 1. In the build screen, select a placed part with the game's normal selection.
-2. Press **F6**.
+2. Click **Part Editor** at the top right, or press **F6**.
 3. Change the values and click **Apply**.
 
 | Field | What it changes |
@@ -64,7 +65,9 @@ The panel is in English for compatibility with the game's fonts.
   - the build;
   - 27 unit test assertions for number parsing and limits;
   - a static check that every game method the mod calls exists in the installed game;
-  - the mod loads in the game, as shown in `Player.log`.
+  - in-game tests by the author:
+    - the F6 panel works (version 1.1.1);
+    - the top-right **Part Editor** button appears next to the game's buttons (version 1.2.0).
 - The mod changes only a part's position and orientation (scale and angle). Engine thrust, mass and fuel
   are not editable.
 

@@ -19,10 +19,10 @@ namespace LocalPartEditor
         public override string DisplayName { get { return "SFS Part Editor"; } }
         public override string Author { get { return "nikadxxdxgod"; } }
         public override string MinimumGameVersionNecessary { get { return "1.6.00.16"; } }
-        public override string ModVersion { get { return "1.1.1"; } }
+        public override string ModVersion { get { return "1.2.0"; } }
         public override string Description
         {
-            get { return "Select a placed part, press F6, and edit position, scale and angle. Supports native Undo/Redo. No UITools required."; }
+            get { return "Select a placed part, then press F6 or the Part Editor button (top right) to edit position, scale and angle. Supports native Undo/Redo. No UITools required."; }
         }
 
         public override void Load()
@@ -73,11 +73,16 @@ namespace LocalPartEditor
         private bool failed;
         private bool pointerCaptured;
         private bool closePending;
+        private GameObject topButton;
+        private BuildManager topButtonFor;
+        private int topButtonTries;
+        private float nextTopButtonTry;
 
         private void Awake() { Instance = this; }
         private void OnDestroy()
         {
             if (uiHolder != null) Destroy(uiHolder);
+            if (topButton != null) Destroy(topButton);
             if (Instance == this) Instance = null;
         }
 
@@ -121,12 +126,9 @@ namespace LocalPartEditor
                 selection = new Part[0];
                 return;
             }
+            EnsureTopButton(manager);
             if (Input.GetKeyDown(KeyCode.F6) && !Input.GetMouseButton(0) && !Input.GetMouseButton(1))
-            {
-                SetVisible(!visible);
-                closePending = false;
-                RefreshFields();
-            }
+                Toggle();
             Part[] latest = manager.buildGrid.GetSelectedParts().Where(p => p != null && p.orientation != null)
                 .OrderBy(p => p.GetInstanceID()).ToArray();
             if (!selection.SequenceEqual(latest))
@@ -136,6 +138,103 @@ namespace LocalPartEditor
                 RefreshFields();
             }
             if (visible) SyncLabels();
+        }
+
+        private void Toggle()
+        {
+            SetVisible(!visible);
+            closePending = false;
+            RefreshFields();
+        }
+
+        // A "Part Editor" button in the build screen's top-right row (New / Save / Load / Share / Launch).
+        // It is a copy of one of the game's own buttons, so it looks the same; only its text and click change.
+        private void EnsureTopButton(BuildManager manager)
+        {
+            if (topButtonFor != manager)                     // a new build scene
+            {
+                topButtonFor = manager;
+                topButton = null;
+                topButtonTries = 0;
+                nextTopButtonTry = 0f;
+            }
+            // The row may still be loading or hidden at first, so look again every 0.5 s for up to 20 s.
+            if (topButton != null || topButtonTries >= 40 || Time.unscaledTime < nextTopButtonTry) return;
+            topButtonTries++;
+            nextTopButtonTry = Time.unscaledTime + 0.5f;
+            try
+            {
+                SFS.UI.IconButton template = FindTopTemplate();
+                if (template == null)
+                {
+                    if (topButtonTries == 40)
+                        Debug.Log("[LocalPartEditor] Top button: the top-right button row was not found. F6 still works.");
+                    return;
+                }
+                Transform row = template.transform.parent;
+                GameObject copy = Instantiate(template.gameObject, row, false);
+                copy.name = "Part Editor";
+                // The game's translation component would put the original label back.
+                foreach (var selector in copy.GetComponentsInChildren<SFS.Translations.TranslationSelector>(true))
+                    DestroyImmediate(selector);
+                SFS.UI.IconButton iconButton = copy.GetComponent<SFS.UI.IconButton>();
+                SFS.UI.Button button = copy.GetComponent<SFS.UI.Button>();
+                // Drop the copied scene actions of the original button; keep only ours.
+                button.clickEvent = new SFS.UI.ClickUnityEvent();
+                button.holdEvent = new SFS.UI.HoldUnityEvent();
+                button.onClick = new OptionalDelegate<OnInputEndData>();
+                button.onClick += (Action)Toggle;
+                iconButton.Text = "Part Editor";
+                if (iconButton.icon != null) iconButton.icon.gameObject.SetActive(false);
+                copy.transform.SetSiblingIndex(0);
+                copy.SetActive(true);
+                UnityEngine.UI.LayoutRebuilder.MarkLayoutForRebuild((RectTransform)row);
+                topButton = copy;
+                Debug.Log("[LocalPartEditor] Top button added to '" + row.name + "' (copy of '" + template.name
+                    + "'). Children: " + DescribeChildren(row));
+                StartCoroutine(ReportTopButton());
+            }
+            catch (Exception ex)
+            {
+                Debug.LogException(ex);        // F6 still works without the button
+                topButton = null;
+                topButtonTries = 40;           // do not repeat a failing copy
+            }
+        }
+
+        // The game's buttons in the "Top Right" row of a loaded scene, also while the row is inactive.
+        private static SFS.UI.IconButton FindTopTemplate()
+        {
+            string[] preferred = { "Load", "Save", "New", "Share", "Launch" };
+            SFS.UI.IconButton best = null;
+            int bestRank = preferred.Length;
+            foreach (SFS.UI.IconButton candidate in Resources.FindObjectsOfTypeAll<SFS.UI.IconButton>())
+            {
+                if (candidate == null || !candidate.gameObject.scene.IsValid()) continue;   // skip prefabs
+                Transform parent = candidate.transform.parent;
+                if (parent == null || parent.name != "Top Right") continue;
+                int rank = Array.IndexOf(preferred, candidate.name);
+                if (rank >= 0 && rank < bestRank) { best = candidate; bestRank = rank; }
+            }
+            return best;
+        }
+
+        private static string DescribeChildren(Transform row)
+        {
+            var parts = new System.Collections.Generic.List<string>();
+            foreach (Transform child in row)
+                parts.Add(child.name + (child.gameObject.activeSelf ? "" : " (hidden)"));
+            return string.Join(", ", parts.ToArray());
+        }
+
+        // One log line after the layout has run, to tell "not created" from "created but not visible".
+        private System.Collections.IEnumerator ReportTopButton()
+        {
+            yield return new WaitForSecondsRealtime(2f);
+            if (topButton == null) { Debug.Log("[LocalPartEditor] Top button was removed."); yield break; }
+            var rect = (RectTransform)topButton.transform;
+            Debug.Log("[LocalPartEditor] Top button: visible=" + topButton.activeInHierarchy + " size=" + rect.rect.size
+                + " screen=" + RectTransformUtility.WorldToScreenPoint(null, rect.position) + " screenSize=" + Screen.width + "x" + Screen.height);
         }
 
         private void SetVisible(bool show)
